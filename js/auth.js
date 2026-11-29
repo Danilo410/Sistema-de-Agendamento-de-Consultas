@@ -1,15 +1,22 @@
-// Usuários de demonstração e o que cada tipo pode acessar
+// Usuários cadastrados e o que cada tipo pode acessar
 const USERS = {
   admin:     { senha: 'admin123',  nome: 'Administrador', papel: 'admin' },
   atendente: { senha: 'aten123',   nome: 'Maria',         papel: 'atendente' },
   medico:    { senha: 'medico123', nome: 'Dr. João',      papel: 'medico' }
 };
 
-// Abas: b = Buscar, a = Agendar, r = Relatório diário
+// Abas: b = Buscar, a = Agendar, r = Relatório diário, c = Cadastros, l = Log de operações
 const PERMISSOES = {
-  admin:     ['b', 'a', 'r'],
-  atendente: ['b', 'a'],
+  admin:     ['b', 'a', 'r', 'c', 'l'],
+  atendente: ['b', 'a', 'c'],
   medico:    ['b', 'r']
+};
+
+// Ações dentro das telas (botões da tabela, cadastros). Dados de saúde (prontuário) só para Médico e Administrador.
+const ACOES = {
+  admin:     ['agendar', 'remarcar', 'cancelar', 'prontuario', 'pacientes', 'medicos'],
+  atendente: ['agendar', 'remarcar', 'cancelar', 'pacientes'],
+  medico:    ['prontuario']
 };
 
 const NOME_PAPEL = { admin: 'Administrador', atendente: 'Atendente', medico: 'Médico' };
@@ -24,14 +31,19 @@ const NOME_PAPEL = { admin: 'Administrador', atendente: 'Atendente', medico: 'M�
 
     $('login').classList.add('hide');
     $('userbar').classList.remove('hide');
+    $('reset').classList.toggle('hide', u.papel !== 'admin');   // só o administrador restaura os dados iniciais
     $('uinfo').textContent = u.nome === NOME_PAPEL[u.papel] ? u.nome : u.nome + ' · ' + NOME_PAPEL[u.papel];
 
     // esconde as abas que esse tipo de usuário não pode usar
     document.querySelectorAll('.tabs button').forEach(b => {
-      b.classList.toggle('hide', !liberadas.includes(b.dataset.t));
+      if (['b', 'a', 'r', 'c', 'l'].includes(b.dataset.t)) b.classList.toggle('hide', !liberadas.includes(b.dataset.t));
     });
-    // abre a primeira aba permitida
-    document.querySelector('.tabs button[data-t="' + liberadas[0] + '"]').click();
+    $('entrar').classList.add('hide');
+    $('cta').classList.toggle('hide', !liberadas.includes('a'));
+    // abre a página que a pessoa queria (se o perfil permitir) ou a primeira permitida
+    const dest = liberadas.includes(window.pendente) ? window.pendente : liberadas[0];
+    window.pendente = null;
+    document.querySelector('.tabs button[data-t="' + dest + '"]').click();
   }
 
   function entrar() {
